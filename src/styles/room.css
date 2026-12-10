@@ -1,0 +1,970 @@
+/* The listening room, furnished from the user's own pictures. */
+.room {
+  --cs: min(19.5svh, 12vw);
+  --fl: 84%;
+  --row: 45%;
+  position: relative;
+  height: max(560px, 100svh);
+  overflow: hidden;
+  isolation: isolate;
+  background: #f1e6df;
+  color: var(--ink);
+  outline: none;
+}
+.room__wall {
+  position: absolute;
+  inset: 0 0 calc(100% - var(--fl)) 0;
+  z-index: -3;
+  background: radial-gradient(60% 70% at 50% 30%, #f8efe9, rgba(248, 239, 233, 0) 70%), linear-gradient(#f3e8e1, #ecdfd6);
+}
+.room__floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--fl);
+  bottom: 0;
+  z-index: -3;
+  background: linear-gradient(#d9d0c8, #e7e0d9 30%, #efe9e3);
+  box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.08), inset 0 18px 26px -18px rgba(0, 0, 0, 0.25);
+}
+.room__obj {
+  position: absolute;
+}
+.room__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.room__chair .room__img,
+.room__console .room__img,
+.room__plant .room__img,
+.room__crate .room__img,
+.room__rack .room__img {
+  -webkit-box-reflect: below 1px linear-gradient(transparent 80%, rgba(255, 255, 255, 0.16));
+}
+.room__sign {
+  z-index: 1;
+  left: 50%;
+  top: calc(var(--hd) - 4px);
+  height: 25%;
+  aspect-ratio: 1924 / 555;
+  transform: translateX(-50%);
+  mix-blend-mode: multiply;
+}
+.room__lamp {
+  z-index: 2;
+  top: calc(var(--hd) - 34px);
+  height: 19%;
+  aspect-ratio: 742 / 1168;
+}
+.room__lamp--l {
+  left: 13%;
+}
+.room__lamp--r {
+  right: 13%;
+}
+.room__lamp--r .room__img {
+  transform: scaleX(-1);
+}
+.room__cone {
+  position: absolute;
+  left: 50%;
+  top: 88%;
+  width: 20vw;
+  height: 62svh;
+  transform: translateX(-50%);
+  pointer-events: none;
+  background: radial-gradient(48% 60% at 50% 0%, rgba(255, 232, 190, 0.85), rgba(255, 226, 180, 0.35) 40%, rgba(255, 226, 180, 0) 74%);
+  mix-blend-mode: soft-light;
+}
+.room__shelves {
+  z-index: 2;
+  right: 1.5vw;
+  top: 15%;
+  height: 31%;
+  aspect-ratio: 794 / 1230;
+}
+.room__flow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--row) - var(--cs) * 0.6);
+  height: calc(var(--cs) * 1.2);
+  z-index: 3;
+  perspective: 1400px;
+  touch-action: pan-y;
+  cursor: grab;
+}
+.room__cv {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--cs);
+  aspect-ratio: 1;
+  padding: 0;
+  transition: transform 0.8s var(--ease), opacity 0.6s;
+}
+.room__cv .cv {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 14px 24px -12px rgba(60, 30, 10, 0.45);
+}
+.room__cv.is-front {
+  cursor: pointer;
+}
+.room__now {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  top: calc(var(--row) + var(--cs) * 0.5 + 10px);
+  width: min(560px, 90vw);
+  transform: translateX(-50%);
+  text-align: center;
+}
+.room__title {
+  font-family: var(--f-disp);
+  font-weight: 400;
+  text-transform: uppercase;
+  font-size: clamp(22px, min(2.5vw, 5.2svh), 46px);
+  line-height: 0.95;
+}
+.room__title.is-long {
+  font-size: clamp(19px, min(2vw, 4.2svh), 36px);
+}
+.room__meta {
+  margin-top: 3px;
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-size: clamp(14px, 2.6svh, 19px);
+  color: var(--ink-2);
+}
+.room__btns {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: clamp(6px, 1.6svh, 16px);
+}
+.room__btns .btn {
+  height: clamp(34px, 6svh, 46px);
+}
+.room__arrow {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 0 0 1.5px rgba(14, 14, 13, 0.25);
+}
+.room__arrow svg {
+  width: 15px;
+  height: 15px;
+}
+.room__rack {
+  z-index: 3;
+  left: 50%;
+  bottom: calc(100% - var(--fl) - 0.5%);
+  height: 10%;
+  aspect-ratio: 1920 / 354;
+  transform: translateX(-47%);
+  padding: 0;
+  cursor: pointer;
+}
+.room__racktip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 0;
+  transform: translateX(-50%);
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bone);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+.room__rack.is-tip .room__racktip {
+  opacity: 1;
+}
+.room__plant {
+  z-index: 4;
+  left: -1.5vw;
+  bottom: 13%;
+  height: 74%;
+  aspect-ratio: 842 / 1531;
+}
+.room__crate {
+  z-index: 5;
+  left: 17vw;
+  bottom: 14.5%;
+  height: 18%;
+  aspect-ratio: 942 / 557;
+}
+.room__chair {
+  z-index: 6;
+  left: 3vw;
+  bottom: 2%;
+  height: 47%;
+  aspect-ratio: 1241 / 988;
+}
+.room__shadow {
+  position: absolute;
+  left: 8%;
+  right: 4%;
+  bottom: -2%;
+  height: 12%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(40, 20, 0, 0.22), rgba(40, 20, 0, 0));
+}
+.room__console {
+  z-index: 6;
+  right: -1vw;
+  bottom: 6%;
+  height: 44%;
+  aspect-ratio: 1182 / 1036;
+}
+.room__label {
+  position: absolute;
+  left: 33.6%;
+  top: 31%;
+  width: 8.6%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) scaleY(0.27);
+  border-radius: 50%;
+  overflow: hidden;
+}
+.room__label img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.room__phones {
+  position: absolute;
+  left: 62%;
+  top: 30%;
+  width: 21%;
+  height: 18%;
+  border-radius: 40%;
+  cursor: pointer;
+}
+.room__phones:hover,
+.room__phones:focus-visible,
+.room.is-playing .room__phones {
+  background: radial-gradient(closest-side, rgba(255, 224, 61, 0.32), rgba(255, 224, 61, 0));
+}
+.room__tip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  transform: translateX(-50%);
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bone);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+.room__phones:hover .room__tip,
+.room.is-playing .room__tip {
+  opacity: 1;
+}
+.room.is-playing .room__tip {
+  background: var(--acid);
+  color: var(--ink);
+}
+.room__lampglow {
+  position: absolute;
+  left: 70%;
+  top: 6%;
+  width: 34%;
+  height: 40%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 214, 150, 0.55), rgba(255, 214, 150, 0));
+  mix-blend-mode: screen;
+  opacity: 0.35;
+  transition: opacity 1.2s;
+}
+.room.is-playing .room__lampglow {
+  opacity: 1;
+}
+.room__dusk {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+  background: radial-gradient(70% 60% at 50% 40%, rgba(60, 38, 14, 0), rgba(40, 24, 8, 0.22));
+  opacity: 0;
+  transition: opacity 1.4s;
+}
+.room.is-playing .room__dusk {
+  opacity: 1;
+}
+@media (max-width: 1180px) {
+  .room__shelves,
+  .room__crate {
+    display: none;
+  }
+  .room__chair {
+    height: 38%;
+  }
+}
+@media (max-width: 760px) {
+  .room {
+    --cs: 44vw;
+    --fl: 80%;
+    --row: 40%;
+    height: max(720px, 100svh);
+  }
+  .room__sign {
+    height: auto;
+    width: 88vw;
+    top: calc(var(--hd) + 4px);
+  }
+  .room__lamp {
+    height: 10%;
+    top: calc(var(--hd) - 20px);
+  }
+  .room__lamp--l {
+    left: 2%;
+  }
+  .room__lamp--r {
+    right: 2%;
+  }
+  .room__chair,
+  .room__shelves,
+  .room__crate {
+    display: none;
+  }
+  .room__title,
+  .room__title.is-long {
+    font-size: 28px;
+  }
+  .room__btns .btn span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .room__btns .btn {
+    width: 46px;
+    padding: 0;
+  }
+  .room__rack {
+    height: 5.5%;
+    bottom: calc(100% - var(--fl) + 6%);
+  }
+  .room__plant {
+    height: 30%;
+    left: -8vw;
+    bottom: 9%;
+  }
+  .room__console {
+    height: 22%;
+    right: -8vw;
+    bottom: 10%;
+  }
+}
+
+/* ================================================================ fine-tuning and life */
+.room__label {
+  left: 33.7%;
+  top: 31.8%;
+  width: 9.6%;
+  transform: translate(-50%, -50%) scaleY(0.23);
+}
+.room__lamp {
+  top: calc(var(--hd) - 8px);
+}
+/* the light pool fades to nothing in every direction, so no edges show */
+.room__cone {
+  -webkit-mask: radial-gradient(50% 50% at 50% 30%, #000 30%, transparent 100%);
+  mask: radial-gradient(50% 50% at 50% 30%, #000 30%, transparent 100%);
+  animation: breathe 6s ease-in-out infinite;
+}
+.room__lamp--r .room__cone {
+  animation-delay: -3s;
+}
+@keyframes breathe {
+  50% {
+    opacity: 0.82;
+  }
+}
+/* dust drifting through each lamp's light */
+.room__dust {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 14vw;
+  height: 38svh;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.room__dust i {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(255, 244, 222, 0.9);
+  box-shadow: 0 0 4px rgba(255, 236, 200, 0.8);
+  opacity: 0;
+  animation: mote var(--d, 9s) linear infinite;
+  animation-delay: var(--dl, 0s);
+}
+@keyframes mote {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.8;
+  }
+  85% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translate(var(--dx, 20px), var(--dy, 120px));
+    opacity: 0;
+  }
+}
+/* plants breathe in a draught you can't feel */
+.room__plant .room__img {
+  transform-origin: 50% 96%;
+  animation: sway 9s ease-in-out infinite;
+}
+.room__shelves .room__img {
+  transform-origin: 30% 10%;
+  animation: sway 11s ease-in-out infinite reverse;
+}
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-0.6deg);
+  }
+  50% {
+    transform: rotate(0.7deg);
+  }
+}
+/* everything sits at its own depth and shifts a touch with the pointer */
+.room__sign,
+.room__lamp,
+.room__shelves {
+  translate: calc(var(--px, 0) * 4px) calc(var(--py, 0) * 2px);
+}
+.room__flow {
+  translate: calc(var(--px, 0) * 7px) calc(var(--py, 0) * 3px);
+}
+.room__rack,
+.room__crate {
+  translate: calc(var(--px, 0) * 11px) calc(var(--py, 0) * 4px);
+}
+.room__plant,
+.room__chair,
+.room__console {
+  translate: calc(var(--px, 0) * 18px) calc(var(--py, 0) * 6px);
+}
+/* side records lift a little when you point at them; the front one has a slow sheen */
+.room__cv:not(.is-front):hover .cv {
+  transform: translateY(-6px);
+}
+.room__cv .cv {
+  transition: transform 0.45s var(--ease), box-shadow 0.45s;
+}
+.room__cv.is-front .cv::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.28) 50%, transparent 65%);
+  background-size: 250% 100%;
+  animation: gleam 7s ease-in-out infinite;
+  mix-blend-mode: screen;
+}
+@keyframes gleam {
+  0%,
+  60% {
+    background-position: 120% 0;
+  }
+  100% {
+    background-position: -120% 0;
+  }
+}
+/* while a record plays, the front cover rises off the wall slightly */
+.room.is-playing .room__cv.is-front .cv {
+  transform: translateY(-4px) scale(1.02);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.16), 0 34px 50px -20px rgba(60, 30, 10, 0.6);
+}
+@media (prefers-reduced-motion: reduce), (pointer: coarse) {
+  .room__sign,
+  .room__lamp,
+  .room__shelves,
+  .room__flow,
+  .room__rack,
+  .room__crate,
+  .room__plant,
+  .room__chair,
+  .room__console {
+    translate: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .room__dust {
+    display: none;
+  }
+}
+.room__sign {
+  height: 23%;
+}
+.room {
+  --row: 46%;
+}
+@media (max-width: 760px) {
+  .room {
+    --row: 37%;
+  }
+  .room__sign {
+    width: 70vw;
+  }
+  .room__lamp {
+    height: 8%;
+  }
+}
+
+/* ================================================================ objects sit on the floor, not on top of a picture */
+.room__wall {
+  background: radial-gradient(60% 70% at 50% 30%, #f8efe9, rgba(248, 239, 233, 0) 70%), linear-gradient(#f3e8e1, #ebded5 85%, #e3d6cc);
+}
+.room__floor {
+  background: linear-gradient(#ddd2c9, #e8dfd8 18%, #efe8e2 60%, #f3eee9);
+  box-shadow: inset 0 10px 18px -12px rgba(60, 35, 15, 0.28);
+}
+/* the faintest polish: reflections fade out almost at once */
+.room__chair .room__img,
+.room__console .room__img,
+.room__plant .room__img,
+.room__crate .room__img,
+.room__rack .room__img {
+  -webkit-box-reflect: below 0 linear-gradient(transparent 88%, rgba(255, 255, 255, 0.1));
+}
+/* contact shadows where each thing touches the floor, and a soft shade on the wall behind */
+.room__rack::before,
+.room__console::before,
+.room__crate::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(45, 25, 8, 0.32), rgba(45, 25, 8, 0));
+}
+.room__rack::before {
+  left: -3%;
+  right: -3%;
+  bottom: -12%;
+  height: 34%;
+}
+.room__rack::after {
+  content: '';
+  position: absolute;
+  z-index: -2;
+  left: 2%;
+  right: 2%;
+  top: 8%;
+  bottom: 0;
+  pointer-events: none;
+  background: radial-gradient(60% 70% at 50% 100%, rgba(60, 35, 15, 0.22), rgba(60, 35, 15, 0));
+  filter: blur(6px);
+  transform: translateY(-6%);
+}
+.room__console::before {
+  left: 2%;
+  right: 2%;
+  bottom: -2.5%;
+  height: 8%;
+}
+.room__crate::before {
+  left: 0;
+  right: 0;
+  bottom: -6%;
+  height: 16%;
+}
+.room__shadow {
+  left: 6%;
+  right: 2%;
+  bottom: -1.5%;
+  height: 14%;
+  background: radial-gradient(closest-side, rgba(40, 20, 0, 0.34), rgba(40, 20, 0, 0));
+}
+
+/* ================================================================ the phone: every object, arranged for a tall screen */
+@media (max-width: 760px) {
+  .room {
+    --cs: 42vw;
+    --row: 36%;
+    --fl: 79%;
+    height: max(760px, 100svh);
+  }
+  .room__sign {
+    width: 64vw;
+  }
+  .room__shelves,
+  .room__crate,
+  .room__chair {
+    display: block;
+  }
+  .room__shelves {
+    right: -2vw;
+    top: 15.5%;
+    height: 12%;
+  }
+  .room__now {
+    top: calc(var(--row) + var(--cs) * 0.5 + 8px);
+  }
+  .room__rack {
+    height: 5%;
+    bottom: calc(100% - var(--fl) + 0.3%);
+    left: 54%;
+  }
+  .room__plant {
+    height: 26%;
+    left: -9vw;
+    bottom: 12%;
+  }
+  .room__crate {
+    left: 14vw;
+    bottom: 15%;
+    height: 6.5%;
+  }
+  .room__chair {
+    left: -3vw;
+    bottom: 2%;
+    height: 19%;
+  }
+  .room__console {
+    height: 19%;
+    right: -9vw;
+    bottom: 4%;
+  }
+}
+/* the headphone tip stays inside the screen */
+.room__tip {
+  left: auto;
+  right: 0;
+  transform: translateY(4px);
+}
+.room__phones:hover .room__tip,
+.room__phones:focus-visible .room__tip,
+.room.is-playing .room__tip {
+  transform: none;
+}
+@media (max-width: 760px) {
+  .room {
+    --row: 37%;
+    --cs: 44vw;
+    --fl: 74%;
+  }
+  .room__plant {
+    bottom: 16%;
+  }
+  .room__crate {
+    bottom: 19%;
+  }
+  .room__console {
+    bottom: 5%;
+    height: 21%;
+  }
+  .room__chair {
+    height: 21%;
+  }
+}
+
+/* ================================================================ v3: bigger records on the wall, everything rebalanced around them */
+@media (min-width: 761px) {
+  .room {
+    --cs: min(28svh, 14.5vw);
+    --fl: 85.5%;
+    --row: calc(var(--hd) + 17% + var(--cs) * 0.5 + 2.2%);
+  }
+  .room__sign {
+    height: 17%;
+    top: calc(var(--hd) - 6px);
+  }
+  .room__lamp {
+    height: 17%;
+  }
+  .room__flow {
+    perspective: 1800px;
+  }
+  .room__cv .cv {
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14), 0 22px 34px -16px rgba(60, 30, 10, 0.5);
+  }
+  .room__now {
+    top: calc(var(--row) + var(--cs) * 0.5 + 12px);
+  }
+  .room__title {
+    font-size: clamp(22px, min(2.3vw, 5svh), 44px);
+  }
+  .room__meta {
+    font-size: clamp(13px, 2.4svh, 18px);
+    margin-top: 2px;
+  }
+  .room__btns {
+    margin-top: clamp(6px, 1.3svh, 14px);
+  }
+  .room__btns .btn {
+    height: clamp(34px, 6.4svh, 46px);
+  }
+  .room__rack {
+    height: 8%;
+    bottom: calc(100% - var(--fl) - 0.4%);
+  }
+  .room__shelves {
+    top: 13%;
+    height: 28%;
+  }
+}
+
+/* ================================================================ v3 phone: a crate you flip through, the room framed around it */
+@media (max-width: 760px) {
+  .room {
+    --cs: 60vw;
+    --fl: 80%;
+    --row: calc(var(--hd) + 22vw + var(--cs) * 0.5 + 34px);
+    height: max(740px, 100svh);
+  }
+  .room__wall {
+    background: radial-gradient(90% 50% at 50% 38%, #fbf3ee, rgba(251, 243, 238, 0) 70%), linear-gradient(#f3e8e1, #eadcd2 90%);
+  }
+  .room__sign {
+    top: calc(var(--hd) + 2px);
+    width: 66vw;
+    height: auto;
+  }
+  .room__lamp {
+    height: auto;
+    width: 13vw;
+    top: calc(var(--hd) - 30px);
+  }
+  .room__lamp--l {
+    left: 2vw;
+  }
+  .room__lamp--r {
+    right: 2vw;
+  }
+  .room__cone {
+    width: 40vw;
+    height: 46svh;
+  }
+  .room__shelves,
+  .room__crate {
+    display: none;
+  }
+  .room__flow {
+    perspective: 900px;
+    height: calc(var(--cs) * 1.25);
+    top: calc(var(--row) - var(--cs) * 0.625);
+  }
+  .room__cv .cv {
+    box-shadow: 0 2px 3px rgba(0, 0, 0, 0.14), 0 26px 30px -18px rgba(60, 30, 10, 0.6);
+  }
+  .room__cv.is-front .cv {
+    -webkit-box-reflect: below 2px linear-gradient(transparent 82%, rgba(255, 255, 255, 0.22));
+  }
+  .room__now {
+    top: calc(var(--row) + var(--cs) * 0.5 + 26px);
+    width: 88vw;
+  }
+  .room__title {
+    font-size: 30px;
+  }
+  .room__meta {
+    font-size: 15px;
+  }
+  .room__btns {
+    margin-top: 14px;
+    gap: 10px;
+  }
+  .room__rack {
+    display: none;
+  }
+  /* the corner of the room: plant behind, chair in front, the cabinet with the turntable on the right */
+  .room__plant {
+    left: -12vw;
+    bottom: 9%;
+    height: 30%;
+    z-index: 4;
+  }
+  .room__chair {
+    left: -7vw;
+    bottom: 0;
+    height: 22%;
+    z-index: 6;
+  }
+  .room__console {
+    right: -14vw;
+    bottom: 2.5%;
+    height: 24%;
+    z-index: 6;
+  }
+}
+@media (min-width: 761px) {
+  .room__shelves {
+    top: 11%;
+    height: 25%;
+  }
+}
+@media (max-width: 760px) {
+  .room {
+    --fl: 76%;
+  }
+  .room__lamp {
+    top: calc(var(--hd) + 10px);
+    width: 11vw;
+  }
+  .room__lamp--l {
+    left: 3vw;
+  }
+  .room__lamp--r {
+    right: 3vw;
+  }
+  .room__sign {
+    top: calc(var(--hd) + 8px);
+    width: 62vw;
+  }
+  .room__rack {
+    display: block;
+    left: 50%;
+    height: 4.6%;
+    bottom: calc(100% - var(--fl) - 0.3%);
+    transform: translateX(-50%);
+    z-index: 3;
+  }
+  .room__plant {
+    bottom: 12%;
+    height: 32%;
+  }
+  .room__chair {
+    height: 25%;
+  }
+  .room__console {
+    height: 26%;
+    bottom: 4%;
+  }
+}
+
+/* ================================================================ v4 phone: below the records, the deck itself,
+   centred and big, so the record you pick plays on the turntable you can see */
+@media (max-width: 760px) {
+  .room {
+    --fl: 84%;
+  }
+  .room__chair,
+  .room__rack {
+    display: none;
+  }
+  .room__console {
+    left: 50%;
+    right: auto;
+    bottom: 3%;
+    width: 104vw;
+    height: auto;
+    transform: translateX(-50%);
+    z-index: 6;
+  }
+  .room__plant {
+    left: -16vw;
+    bottom: 13%;
+    height: 27%;
+    z-index: 5;
+  }
+  .room__phones .room__tip {
+    right: 4vw;
+  }
+}
+@media (max-width: 760px) {
+  .room {
+    --fl: 88%;
+  }
+  .room__console {
+    bottom: -6%;
+    width: 100vw;
+  }
+  .room__plant {
+    bottom: 8%;
+  }
+  .room__now {
+    z-index: 8;
+  }
+}
+
+/* ================================================================ grounding: every foot leaves a shadow, back pieces stand on the floor, not the skirting */
+.room__foot {
+  position: absolute;
+  z-index: -1;
+  aspect-ratio: 3.2;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(35, 18, 4, 0.55), rgba(35, 18, 4, 0.18) 55%, rgba(35, 18, 4, 0));
+  pointer-events: none;
+}
+/* the footprint under the cabinet: a soft shade between its legs, darker toward the wall */
+.room__console::before {
+  left: 3%;
+  right: 4%;
+  bottom: 1%;
+  height: 12%;
+  border-radius: 40%;
+  background: radial-gradient(70% 80% at 50% 40%, rgba(45, 25, 8, 0.3), rgba(45, 25, 8, 0));
+  filter: blur(4px);
+}
+.room__chair .room__shadow {
+  left: 10%;
+  right: 6%;
+  bottom: -3%;
+  height: 24%;
+  background: radial-gradient(closest-side, rgba(40, 20, 0, 0.26), rgba(40, 20, 0, 0));
+}
+@media (min-width: 761px) {
+  .room__plant {
+    bottom: 9.5%;
+  }
+  .room__crate {
+    bottom: 9.5%;
+  }
+}
+.room__chair .room__img,
+.room__console .room__img,
+.room__plant .room__img,
+.room__crate .room__img {
+  -webkit-box-reflect: unset;
+}
+@media (min-width: 761px) {
+  .room__rack {
+    bottom: calc(100% - var(--fl) - 2.6%);
+  }
+  .room__rack .room__foot {
+    aspect-ratio: 2.4;
+  }
+}
+.room__rack::before,
+.room__rack::after {
+  display: none;
+}
+.room__rack .room__foot {
+  aspect-ratio: 2.4;
+}
+.room__rack .room__foot[style*='aspect-ratio'] {
+  aspect-ratio: 14 !important;
+}

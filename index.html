@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Deadwax · Records, mostly.</title>
+    <meta name="description" content="Deadwax is a basement record shop on Lantern Row. New and used vinyl, CDs, tapes and MiniDiscs, and every record plays before you pay." />
+    <meta name="theme-color" content="#f1eee8" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <style>
+      html { background: #f1eee8; }
+      html:not(.is-ready) body { visibility: hidden; }
+    </style>
+    <script>setTimeout(function () { document.documentElement.classList.add('is-ready'); }, 4000);</script>
+    <link rel="preconnect" href="https://is1-ssl.mzstatic.com" crossorigin />
+    <link rel="preconnect" href="https://audio-ssl.itunes.apple.com" crossorigin />
+  </head>
+  <body>
+    <a class="sr" href="#view">Skip to the records</a>
+
+    <header class="hd" data-hd data-tone="light">
+      <a class="logo" href="/" data-link aria-label="Deadwax, home"><b>DEADWAX</b><i>Records, mostly.</i></a>
+      <nav class="nav" aria-label="Main">
+        <a href="/shop" data-link data-nav="shop">Shop</a>
+        <a href="/booth" data-link data-nav="booth">Listening booth</a>
+        <a href="/sessions" data-link data-nav="sessions">Sessions</a>
+        <a href="/sell" data-link data-nav="sell">Sell to us</a>
+        <a href="/journal" data-link data-nav="journal">Journal</a>
+        <a href="/visit" data-link data-nav="visit">Visit</a>
+      </nav>
+      <div class="tools">
+        <button class="tool tool--search" type="button" data-search-open aria-label="Search the shop">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg>
+          <span>Search</span><kbd>⌘K</kbd>
+        </button>
+        <a class="tool tool--saved" href="/saved" data-link aria-label="Saved records">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z" /></svg>
+          <span>Saved</span><span class="count" data-saved-count hidden>0</span>
+        </a>
+        <button class="tool tool--bag" type="button" data-bag-open aria-label="Your bag">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 12.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z" /><path d="M9 8V6.5a3 3 0 0 1 6 0V8" /></svg>
+          <span>Bag</span><span class="count" data-bag-count hidden>0</span>
+        </button>
+        <button class="tool tool--menu" type="button" data-menu-open aria-label="Open the menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16" /></svg>
+          <span>Menu</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="view" class="view" tabindex="-1"></main>
+    <footer class="ft" data-foot data-tone="dark"></footer>
+
+    <!-- phone tab bar -->
+    <nav class="tabs" aria-label="Quick">
+      <a href="/" data-link data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20H4z" /><path d="M10 20v-5h4v5" /></svg>Home</a>
+      <a href="/shop" data-link data-tab="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h3v16H5zM10 4h3v16h-3zM15.4 5.2l2.9-.8 3.6 14.6-2.9.8z" /></svg>Shop</a>
+      <a href="/booth" data-link data-tab="booth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="2.4" /></svg>Booth</a>
+      <button type="button" data-tab="bag" data-bag-open2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 12.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z" /><path d="M9 8V6.5a3 3 0 0 1 6 0V8" /></svg>Bag<span class="count" data-bag-count hidden>0</span></button>
+      <button type="button" data-tab="menu" data-menu-open><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16" /></svg>Menu</button>
+    </nav>
+
+    <!-- the menu -->
+    <div class="sheet" data-sheet role="dialog" aria-modal="true" aria-label="Menu" hidden>
+      <div class="sheet__top">
+        <a class="logo" href="/" data-link><b>DEADWAX</b><i>Records, mostly.</i></a>
+        <button class="tool" type="button" data-menu-close>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+          <span>Close</span>
+        </button>
+      </div>
+      <div class="sheet__grid" data-sheet-grid></div>
+      <div class="sheet__peek" data-sheet-peek aria-hidden="true"></div>
+    </div>
+
+    <!-- search -->
+    <div class="search" data-search role="dialog" aria-modal="true" aria-label="Search the shop" hidden>
+      <div class="search__top">
+        <span class="cap">Search the shop</span>
+        <button class="tool" type="button" data-search-close>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+          <span>Close</span><kbd>Esc</kbd>
+        </button>
+      </div>
+      <label class="search__field">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg>
+        <span class="sr">Artist, title, label, year or song</span>
+        <input data-search-input type="search" autocomplete="off" spellcheck="false" placeholder="Artist, title, song" />
+      </label>
+      <div class="search__body" data-search-body></div>
+    </div>
+
+    <!-- the bag -->
+    <div class="drawer" data-drawer hidden>
+      <div class="drawer__shade" data-drawer-close></div>
+      <aside class="drawer__panel" role="dialog" aria-modal="true" aria-label="Your bag">
+        <div class="drawer__head">
+          <h2>Your bag</h2>
+          <button class="tool" type="button" data-drawer-close>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+            <span>Close</span>
+          </button>
+        </div>
+        <div class="drawer__body" data-drawer-body></div>
+        <div class="drawer__foot" data-drawer-foot></div>
+      </aside>
+    </div>
+
+    <!-- now playing -->
+    <div class="mini" data-mini aria-live="polite">
+      <div class="mini__disc" data-mini-disc></div>
+      <a class="mini__text" data-mini-link data-link href="/"><b data-mini-title>—</b><small data-mini-sub>—</small></a>
+      <div class="mini__btns">
+        <button class="iconbtn" type="button" data-mini-toggle aria-label="Pause"></button>
+        <button class="iconbtn" type="button" data-mini-stop aria-label="Stop and close the player">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="toast" data-toast role="status" aria-live="polite"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
