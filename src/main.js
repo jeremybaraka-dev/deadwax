@@ -17,7 +17,7 @@ import Lenis from 'lenis';
 import { route, start, onRoute, go } from './router.js';
 import { h, $, $$, icon, cover, fit, lines, toast, reduce, clamp } from './ui/kit.js';
 import { ALBUMS, BY_ID, money, offerOf, offerLine, searchAlbums, genreName, GENRES, art } from './data/catalog.js';
-import { openNow, HOURS, hoursLine, ADDRESS, PAINTINGS } from './data/content.js';
+import { openNow, HOURS, hoursLine, ADDRESS, PHOTOS } from './data/content.js';
 import { state } from './state.js';
 import { audio } from './audio/engine.js';
 import { vinyl } from './art/vinyl.js';
@@ -373,10 +373,10 @@ function renderFoot() {
   const foot = $('[data-foot]');
   const o = openNow();
   const today = (new Date().getDay() + 6) % 7;
-  const P = PAINTINGS.terrace;
+  const P = PHOTOS.shelves;
   const w1 = h('span', { class: 'fit' }, 'DEADWAX');
   const w2 = h('span', { class: 'fit' }, '1987');
-  const row2 = h('div', { class: 'ft__row' }, h('div', { class: 'ft__word ft__word2' }, w2), h('figure', { class: 'ft__img' }, h('img', { src: P.src, alt: `${P.title} by ${P.artist}`, loading: 'lazy', decoding: 'async' }), h('figcaption', {}, `${P.artist}, ${P.title}, ${P.date}. The Met, Open Access`)));
+  const row2 = h('div', { class: 'ft__row' }, h('div', { class: 'ft__word ft__word2' }, w2), h('figure', { class: 'ft__img' }, h('img', { src: P.src, alt: P.alt, style: { objectPosition: P.pos }, loading: 'lazy', decoding: 'async' })));
   foot.replaceChildren(
     h(
       'div',
@@ -385,7 +385,7 @@ function renderFoot() {
         'div',
         {},
         h('div', { class: 'ft__small' }, h('a', { href: '/visit#faq', 'data-link': true }, 'Shipping & returns'), h('a', { href: '/journal/how-to-read-a-grade', 'data-link': true }, 'Grading guide'), h('a', { href: '/visit#faq', 'data-link': true }, 'Privacy')),
-        h('div', { class: 'ft__small' }, h('a', { class: 'arrow', href: 'https://www.metmuseum.org/about-the-met/policies-and-documents/open-access', target: '_blank', rel: 'noopener' }, 'Paintings: The Met'), h('a', { class: 'arrow', href: 'https://www.apple.com/apple-music/', target: '_blank', rel: 'noopener' }, 'Previews: Apple Music'))
+        h('div', { class: 'ft__small' }, h('a', { class: 'arrow', href: 'https://www.apple.com/apple-music/', target: '_blank', rel: 'noopener' }, 'Previews: Apple Music'))
       ),
       h(
         'div',

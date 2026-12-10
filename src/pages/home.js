@@ -5,7 +5,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { h, icon, cover, fit, lines, onNear, visible, reduce, phone, clamp, day, time } from '../ui/kit.js';
 import { ALBUMS, BY_ID, NEW_IN, MOST_PLAYED, GENRES, money, genreName, FORMATS, inkOn, mix, art } from '../data/catalog.js';
-import { sessions, ARTICLES, PAINTINGS, STAFF, openNow, ADDRESS } from '../data/content.js';
+import { sessions, ARTICLES, PHOTOS, STAFF, openNow, ADDRESS } from '../data/content.js';
 import { audio } from '../audio/engine.js';
 import { vinyl } from '../art/vinyl.js';
 import { booth } from '../ui/booth.js';
@@ -252,15 +252,15 @@ export function render() {
 
   // ================================================================ 6. the back room
   const ses = sessions().slice(0, 3);
-  const P = PAINTINGS.musicians;
+  const P = PHOTOS.backroom;
   const sp = splat({ w: 640, h: 900, seed: 11, drips: 12, cy: 0.36, size: 0.45 });
   const tg = tag('fri 8pm');
   const giant = h('p', { class: 'sess__giant', 'aria-hidden': 'true' }, h('span', {}, 'Live in the back room · Live in the back room · Live in the back room · '));
   const sess = h(
     'section',
     { class: 'sess', 'data-tone': 'light', 'aria-labelledby': 'sess-h' },
-    h('div', { class: 'sess__head' }, h('h2', { class: 'sess__say', id: 'sess-h' }, 'We don’t just', h('br'), 'sell records.', h('br'), h('em', {}, 'We put bands'), h('br'), h('em', {}, 'in the back room.')), h('div', { class: 'sess__side' }, h('p', {}, 'Every Friday at 8 the back room turns into a stage. Thirty-five chairs, one microphone, no cover charge if you buy a record on the way in.'), h('p', { class: 'sess__credit' }, `Painting: ${P.artist}, ${P.title}, ${P.date}. The Met, Open Access.`))),
-    h('div', { class: 'sess__art' }, sp.el, h('figure', { class: 'sess__painting' }, h('img', { src: P.src, alt: `${P.title} by ${P.artist}, ${P.date}`, loading: 'lazy', decoding: 'async' })), tg),
+    h('div', { class: 'sess__head' }, h('h2', { class: 'sess__say', id: 'sess-h' }, 'We don’t just', h('br'), 'sell records.', h('br'), h('em', {}, 'We put bands'), h('br'), h('em', {}, 'in the back room.')), h('div', { class: 'sess__side' }, h('p', {}, 'Every Friday at 8 the back room turns into a stage. Thirty-five chairs, one microphone, no cover charge if you buy a record on the way in.'))),
+    h('div', { class: 'sess__art' }, sp.el, h('figure', { class: 'sess__painting' }, h('img', { src: P.src, alt: P.alt, style: { objectPosition: P.pos }, loading: 'lazy', decoding: 'async' })), tg),
     giant,
     h(
       'ol',

@@ -4,7 +4,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { h, icon, cover, fit, lines, reduce, toast, day, time, visible, phone } from '../ui/kit.js';
 import { BY_ID, ALBUMS, money, GENRES, genreName, lead } from '../data/catalog.js';
-import { ARTICLES, STAFF, PAINTINGS, HOURS, hoursLine, openNow, ADDRESS, sessions } from '../data/content.js';
+import { ARTICLES, STAFF, PAINTINGS, PHOTOS, HOURS, hoursLine, openNow, ADDRESS, sessions } from '../data/content.js';
 import { state } from '../state.js';
 import { audio } from '../audio/engine.js';
 import { splat, tag } from '../ui/street.js';
@@ -66,12 +66,12 @@ export function renderArticle({ slug }) {
 // ================================================================ sessions
 export function renderSessions() {
   const list = sessions();
-  const P = PAINTINGS.lute;
+  const P = PHOTOS.counter;
   const sp = splat({ w: 640, h: 900, seed: 23, drips: 12, cy: 0.36, size: 0.45, color: '#2a49ff' });
   const tg = tag('every fri', { rotate: -7 });
   const t = word('Sessions');
   const head = h('header', { class: 'phead sesshead' }, t.el);
-  const art = h('div', { class: 'sesshead__art' }, sp.el, h('figure', { class: 'sess__painting' }, h('img', { src: P.src, alt: `${P.title} by ${P.artist}`, decoding: 'async' })), tg);
+  const art = h('div', { class: 'sesshead__art' }, sp.el, h('figure', { class: 'sess__painting' }, h('img', { src: P.src, alt: P.alt, style: { objectPosition: P.pos }, decoding: 'async' })), tg);
   const rows = list.map((s) => {
     const r = BY_ID[s.record];
     const left = s.cap - s.taken;
@@ -101,7 +101,7 @@ export function renderSessions() {
     paint();
     return row;
   });
-  const el = h('div', { class: 'sessions' }, h('section', { class: 'sesstop', 'data-tone': 'light' }, head, h('div', { class: 'sesstop__row' }, h('div', { class: 'sesstop__txt' }, h('p', {}, 'Listening nights, live sets in the back room, workshops and swap meets. Free, but seats are few: save yours.'), h('p', { class: 'sess__credit' }, `Painting: ${P.artist}, ${P.title}, ${P.date}. The Met, Open Access.`)), art)), h('section', { class: 'slist' }, rows), h('section', { class: 'shost' }, h('h2', {}, 'Play the back room'), h('p', {}, 'Bands, DJs and people with one very good record: the back room is free to book on weeknights. Thirty-five chairs, a PA, the big system and one microphone.'), h('a', { class: 'btn btn--line', href: `mailto:sessions@deadwax.shop?subject=${encodeURIComponent('Playing the back room')}` }, 'Write to us')));
+  const el = h('div', { class: 'sessions' }, h('section', { class: 'sesstop', 'data-tone': 'light' }, head, h('div', { class: 'sesstop__row' }, h('div', { class: 'sesstop__txt' }, h('p', {}, 'Listening nights, live sets in the back room, workshops and swap meets. Free, but seats are few: save yours.')), art)), h('section', { class: 'slist' }, rows), h('section', { class: 'shost' }, h('h2', {}, 'Play the back room'), h('p', {}, 'Bands, DJs and people with one very good record: the back room is free to book on weeknights. Thirty-five chairs, a PA, the big system and one microphone.'), h('a', { class: 'btn btn--line', href: `mailto:sessions@deadwax.shop?subject=${encodeURIComponent('Playing the back room')}` }, 'Write to us')));
   t.fitIt(head);
   let off = () => {};
   return {
@@ -190,7 +190,7 @@ export function renderVisit() {
   const o = openNow();
   const today = (new Date().getDay() + 6) % 7;
   const t = word('Visit');
-  const P = PAINTINGS.piano;
+  const P = PHOTOS.racks;
   const el = h(
     'div',
     { class: 'visit' },
@@ -200,7 +200,7 @@ export function renderVisit() {
       { class: 'vgrid' },
       h('div', { class: 'vcard vcard--map' }, map(), h('p', {}, 'Tram 6 to Lantern Row, or park on Cole Street. The red awning between the bakery and the bike shop.')),
       h('div', { class: 'vcard' }, h('h2', {}, 'Hours'), h('table', { class: 'hours' }, h('tbody', {}, HOURS.map(([d, tt], i) => h('tr', { class: i === today ? 'is-today' : '' }, h('th', {}, d), h('td', {}, tt ? hoursLine(tt) : 'Closed, we are out digging'))))), h('p', { class: 'mute' }, `Phone ${ADDRESS.phone}`)),
-      h('figure', { class: 'vcard vcard--art' }, h('img', { src: P.src, alt: `${P.title} by ${P.artist}`, loading: 'lazy', decoding: 'async' }), h('figcaption', {}, `${P.artist}, ${P.title}, ${P.date}. The Met, Open Access. It hangs (as a print) above the booth.`))
+      h('figure', { class: 'vcard vcard--art' }, h('img', { src: P.src, alt: P.alt, style: { objectPosition: P.pos }, loading: 'lazy', decoding: 'async' }), h('figcaption', {}, 'LPs at hip height, CDs up top. Start anywhere.'))
     ),
     h(
       'section',

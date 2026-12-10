@@ -1,5 +1,5 @@
-// The shop's writing: staff and their notes, the journal, sessions, hours, and the paintings
-// that hang in the back room (public domain, The Metropolitan Museum of Art, Open Access).
+// The shop's writing: staff and their notes, the journal, sessions, hours, the photos of the
+// shop, and the painting on the 404 page (public domain, The Metropolitan Museum of Art, Open Access).
 
 export const HOURS = [
   ['Monday', null],
@@ -56,48 +56,21 @@ export const NOTES = {
   variety: ['mo', '“Plastic Love” made this a cult record decades after the fact. The rest of the album is just as good.'],
 };
 
+// photos of the shop (public/shop). pos is the part to keep when the frame crops the picture
+export const PHOTOS = {
+  backroom: { src: '/shop/backroom.jpg', pos: '50% 60%', alt: 'The back room: red banquettes under a lit wall of records and sleeves' },
+  counter: { src: '/shop/counter.jpg', pos: '50% 50%', alt: 'The counter, with a backlit wall of records and racks of LPs in front' },
+  racks: { src: '/shop/racks.jpg', pos: '62% 50%', alt: 'Racks of LPs under shelves packed with CDs' },
+  shelves: { src: '/shop/shelves.jpg', pos: '50% 62%', alt: 'Wooden shelves of records, with full crates in front' },
+};
+
 export const PAINTINGS = {
-  musicians: {
-    title: 'The Musicians',
-    artist: 'Caravaggio',
-    date: '1597',
-    src: 'https://images.metmuseum.org/CRDImages/ep/web-large/DP-687-001.jpg',
-    url: 'https://www.metmuseum.org/art/collection/search/435844',
-  },
-  lute: {
-    title: 'Young Woman with a Lute',
-    artist: 'Johannes Vermeer',
-    date: 'ca. 1662–63',
-    src: 'https://images.metmuseum.org/CRDImages/ep/web-large/DP354965.jpg',
-    url: 'https://www.metmuseum.org/art/collection/search/437880',
-  },
   singer: {
     title: 'The Spanish Singer',
     artist: 'Édouard Manet',
     date: '1860',
     src: 'https://images.metmuseum.org/CRDImages/ep/web-large/dp130799.jpg',
     url: 'https://www.metmuseum.org/art/collection/search/436944',
-  },
-  piano: {
-    title: 'Two Young Girls at the Piano',
-    artist: 'Auguste Renoir',
-    date: '1892',
-    src: 'https://images.metmuseum.org/CRDImages/rl/web-large/DP-34501-001.jpg',
-    url: 'https://www.metmuseum.org/art/collection/search/459112',
-  },
-  terrace: {
-    title: 'Merry Company on a Terrace',
-    artist: 'Jan Steen',
-    date: 'ca. 1670',
-    src: 'https://images.metmuseum.org/CRDImages/ep/web-large/DP146455.jpg',
-    url: 'https://www.metmuseum.org/art/collection/search/437749',
-  },
-  study: {
-    title: 'Study of a Young Woman',
-    artist: 'Johannes Vermeer',
-    date: 'ca. 1665–67',
-    src: 'https://images.metmuseum.org/CRDImages/ep/web-large/DP353256.jpg',
-    url: 'https://www.metmuseum.org/art/collection/search/437879',
   },
 };
 
