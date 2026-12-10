@@ -1,0 +1,509 @@
+/* Every screen the shop is seen on. The base sheets are drawn for a laptop and an iPhone; this one
+   sets the room for everything between: small and large Androids, folding phones, tablets held
+   upright or sideways, phones on their side, and anything without a mouse. */
+
+/* pictures appear whole, never half-drawn */
+.room__img {
+  opacity: 0;
+  transition: opacity 0.35s ease-out;
+}
+.room__img.is-in {
+  opacity: 1;
+}
+
+/* stacked headlines: lines of capitals need a full line each, or they touch */
+.sellest h2,
+.sellbook h2,
+.book h2,
+.shost h2,
+.vstory h2,
+.faq h2,
+.art h1,
+.art blockquote,
+.jlead h2,
+.lost h1 {
+  line-height: 1.02;
+}
+.about__title {
+  line-height: 0.98;
+}
+
+/* ================================================================ sell: the offer, over the turntable it might end up on */
+.est__out {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  min-height: 420px;
+}
+.est__pic {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.est__out::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(rgba(14, 14, 13, 0) 30%, rgba(14, 14, 13, 0.72) 58%, rgba(14, 14, 13, 0.94) 82%);
+}
+.est__say p:last-child {
+  max-width: 46em;
+  font-size: 14.5px;
+  color: rgba(241, 238, 232, 0.86);
+}
+@media (max-width: 760px) {
+  .est__out {
+    min-height: 118vw;
+  }
+}
+
+/* ================================================================ the room on phones: everything measured in one unit, --u,
+   which follows the width but gives way on short or wide screens, so nothing ever lands on the buttons */
+@media (max-width: 760px) {
+  .room {
+    --H: max(780px, 100svh);
+    --u: min(1vw, calc(var(--H) * 0.0046));
+    --cs: calc(var(--u) * 60);
+    --row: calc(var(--hd) + var(--u) * 52 + 30px);
+    height: var(--H);
+  }
+  .room__sign {
+    width: calc(var(--u) * 62);
+  }
+  .room__lamp {
+    width: calc(var(--u) * 11);
+  }
+  .room__lamp--l {
+    left: calc(50% - var(--u) * 47);
+  }
+  .room__lamp--r {
+    right: calc(50% - var(--u) * 47);
+  }
+  .room__cone {
+    width: calc(var(--u) * 40);
+  }
+  .room__now {
+    top: calc(var(--row) + var(--cs) * 0.5 + 24px);
+    width: min(88vw, 460px);
+  }
+  .room__title.is-long {
+    font-size: 24px;
+  }
+  .room__title.is-xlong {
+    font-size: 19px;
+    line-height: 1.1;
+  }
+  .room__meta {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .room__console {
+    width: calc(var(--u) * 100);
+  }
+  .room__plant {
+    left: calc(50% - var(--u) * 66);
+  }
+}
+/* a folding phone opened out: the armchair and the rack come back on either side */
+@media (min-width: 540px) and (max-width: 760px) and (min-height: 700px) {
+  .room__console {
+    left: auto;
+    right: calc(50% - var(--u) * 66);
+    transform: none;
+    width: calc(var(--u) * 84);
+    bottom: 2%;
+  }
+  .room__plant {
+    left: calc(50% - var(--u) * 70);
+    height: 36%;
+  }
+}
+
+/* ================================================================ the room on an upright tablet: a tall picture, composed for it.
+   covers big in the middle, the chair and the cabinet across the floor below them */
+@media (min-width: 761px) and (max-aspect-ratio: 21/20) {
+  .room {
+    --H: max(760px, 100svh);
+    --u: min(1vw, calc(var(--H) * 0.0076));
+    /* what is left over on a taller screen, shared out above and below */
+    --gap: calc((var(--H) - var(--u) * 131) * 0.3);
+    --cs: calc(var(--u) * 35);
+    --row: calc(var(--hd) + var(--gap) + var(--u) * 37);
+    --fl: calc(100% - var(--u) * 13);
+    height: var(--H);
+  }
+  .room__sign {
+    top: calc(var(--hd) + var(--gap) * 0.4);
+    width: calc(var(--u) * 52);
+    height: auto;
+  }
+  .room__lamp {
+    top: calc(var(--hd) + var(--gap) * 0.4);
+    width: calc(var(--u) * 10);
+    height: auto;
+  }
+  .room__lamp--l {
+    left: calc(50% - var(--u) * 43);
+  }
+  .room__lamp--r {
+    right: calc(50% - var(--u) * 43);
+  }
+  .room__cone {
+    width: calc(var(--u) * 34);
+    height: calc(var(--u) * 60);
+  }
+  .room__now {
+    top: calc(var(--row) + var(--cs) * 0.5 + var(--u) * 2.4);
+  }
+  .room__title {
+    font-size: calc(var(--u) * 4.8);
+  }
+  .room__title.is-long {
+    font-size: calc(var(--u) * 3.6);
+  }
+  .room__meta {
+    font-size: clamp(16px, calc(var(--u) * 2.1), 22px);
+    margin-top: 6px;
+  }
+  .room__btns {
+    margin-top: calc(var(--u) * 1.8);
+  }
+  .room__btns .btn,
+  .room__arrow {
+    height: 46px;
+  }
+  .room__arrow {
+    width: 46px;
+  }
+  .room__shelves,
+  .room__crate,
+  .room__rack {
+    display: none;
+  }
+  .room__plant {
+    left: calc(50% - var(--u) * 55);
+    bottom: calc(var(--u) * 10);
+    height: calc(var(--u) * 52);
+  }
+  .room__chair {
+    left: calc(50% - var(--u) * 50);
+    bottom: calc(var(--u) * 2);
+    height: calc(var(--u) * 37);
+  }
+  .room__console {
+    right: calc(50% - var(--u) * 51);
+    bottom: calc(var(--u) * 5);
+    height: calc(var(--u) * 43);
+  }
+}
+
+/* a tablet on its side, and squarer laptops: the plant stays under the covers instead of growing over them */
+@media (min-width: 761px) and (max-height: 480px) {
+  .room__plant {
+    height: 50%;
+  }
+}
+@media (min-width: 761px) and (min-aspect-ratio: 21/20) and (max-aspect-ratio: 17/10) {
+  .room__plant {
+    height: calc(90.5% - var(--row) - var(--cs) * 0.32);
+  }
+}
+
+/* ================================================================ tablets: the rest of the home page */
+@media (min-width: 761px) and (max-width: 1180px) {
+  .listen {
+    min-height: 0;
+    gap: 40px;
+  }
+  .about {
+    min-height: 0;
+    gap: 70px;
+    padding-top: 15vw;
+  }
+  .about__bigblob {
+    width: 34vw;
+    height: 24vw;
+    right: -7vw;
+    top: -12vw;
+  }
+  .about__stat {
+    width: min(100%, 22vw);
+  }
+  .about__stat b {
+    font-size: 6.4vw;
+  }
+  .about__stat span {
+    max-width: 7em;
+    font-size: clamp(11.5px, 1.45vw, 14px);
+  }
+  .about__text {
+    justify-self: stretch;
+    max-width: none;
+  }
+  .sess__head {
+    grid-template-columns: 1.3fr 1fr;
+  }
+  .sess__say {
+    font-size: 6.4vw;
+  }
+  .sess__side {
+    font-size: 13px;
+  }
+  .sess__art {
+    width: min(560px, 62vw);
+    margin-top: 10px;
+  }
+  .fmts__head {
+    align-items: end;
+  }
+}
+/* the blobs are uneven: keep the words inside their narrow part */
+@media (max-width: 760px) {
+  .about__stat span {
+    max-width: 7.2em;
+    font-size: clamp(11px, 3.1vw, 14px);
+  }
+  .about__stat b {
+    font-size: clamp(42px, 13vw, 84px);
+  }
+  .about__stats {
+    max-width: 520px;
+  }
+}
+
+/* ================================================================ the booth on tablets: the deck on top, its two cards side by side under it */
+@media (min-width: 761px) and (max-width: 1180px) and (max-aspect-ratio: 21/20) {
+  .booth,
+  .booth-wrap .booth {
+    --shelf-h: 170px;
+    height: auto;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    align-items: stretch;
+    padding: calc(var(--hd) + 14px) 0 0;
+  }
+  .booth-wrap .booth {
+    padding-top: 92px;
+  }
+  .booth-wrap .booth-holder {
+    height: auto;
+    min-height: 900px;
+  }
+  .booth__ghost {
+    top: calc(var(--hd) + 6px);
+  }
+  .booth .booth__stage,
+  .booth-wrap .booth .booth__stage {
+    position: relative;
+    grid-column: 1 / -1;
+    grid-row: 1;
+    left: auto;
+    top: auto;
+    transform: none;
+    justify-self: center;
+    width: min(92vw, 860px);
+    height: min(58vw, 540px);
+  }
+  .booth .tcard,
+  .booth .pcard,
+  .booth-wrap .booth .tcard,
+  .booth-wrap .booth .pcard {
+    position: relative;
+    grid-row: 2;
+    left: auto;
+    right: auto;
+    top: auto;
+    bottom: auto;
+    width: auto;
+    transform: none;
+  }
+  .booth .tcard,
+  .booth-wrap .booth .tcard {
+    grid-column: 1;
+    margin-left: var(--gut);
+  }
+  .booth .pcard,
+  .booth-wrap .booth .pcard {
+    grid-column: 2;
+    margin-right: var(--gut);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .booth .booth__pill,
+  .booth-wrap .booth .booth__pill {
+    position: relative;
+    grid-column: 1 / -1;
+    grid-row: 3;
+    left: auto;
+    bottom: auto;
+    transform: none;
+    justify-self: center;
+    margin-top: 12px;
+  }
+  .booth .shelf {
+    position: relative;
+    grid-column: 1 / -1;
+    grid-row: 4;
+    bottom: auto;
+    min-width: 0;
+  }
+  .booth .booth__keys {
+    position: relative;
+    grid-column: 1 / -1;
+    grid-row: 5;
+    bottom: auto;
+    margin-top: -14px;
+  }
+}
+
+/* ================================================================ tablets: the other pages */
+@media (max-width: 1180px) {
+  /* the painted photo keeps to its own column, clear of the header and the big word */
+  .sesshead__art {
+    margin-top: 0;
+    width: min(100%, 360px);
+  }
+  .rstage__ghost,
+  .rstage .booth__ghost {
+    display: none;
+  }
+  .vgrid .vcard--art {
+    display: block;
+    grid-column: 1 / -1;
+    min-height: 0;
+    aspect-ratio: 16 / 8;
+  }
+  .book {
+    max-width: none;
+  }
+}
+@media (min-width: 761px) and (max-width: 1180px) {
+  .sesstop__row {
+    grid-template-columns: 1fr 40vw;
+  }
+  .bagpage,
+  .savedpage {
+    min-height: 60svh;
+  }
+}
+@media (max-width: 760px) {
+  .vgrid .vcard--art {
+    aspect-ratio: 4 / 3.6;
+  }
+  .rstage .rplayer .pcard,
+  .rstage .pcard {
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
+
+/* ================================================================ the smallest phones */
+@media (max-width: 359px) {
+  .hd {
+    gap: 6px;
+  }
+  .tools {
+    gap: 2px;
+  }
+  .tool {
+    padding: 0 7px;
+  }
+  .tool--bag {
+    padding: 0 10px;
+  }
+}
+
+/* ================================================================ fingers instead of a mouse: nothing important waits for a hover,
+   and small links get room to be tapped */
+@media (hover: none) {
+  .card__acts {
+    opacity: 1;
+    transform: none;
+  }
+  .ledge__play,
+  .lrun__play {
+    opacity: 1;
+  }
+}
+@media (max-width: 1180px) {
+  .tool kbd {
+    display: none;
+  }
+  .ft__small a {
+    padding: 5px 0;
+  }
+  .newin__tabs button {
+    min-height: 36px;
+  }
+  .tcard__all,
+  .tcard__more,
+  .tcard__src,
+  .pcard__am {
+    padding-top: 7px;
+    padding-bottom: 7px;
+  }
+  .case__kind {
+    font-size: 11px;
+  }
+}
+
+/* giant words are measured by setting their size and reading the width back, so they must never animate it */
+.fit {
+  transition: none !important;
+}
+.est__out .est__pic {
+  object-position: 50% 84% !important;
+}
+@media (max-width: 760px) {
+  .est__out .est__pic {
+    object-position: 50% 100% !important;
+  }
+}
+@media (min-width: 761px) {
+  .book .fields {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (min-width: 761px) and (max-width: 1180px) and (max-aspect-ratio: 21/20) {
+  .booth .booth__keys {
+    padding-bottom: 12px;
+  }
+}
+
+/* ================================================================ easy on slow machines: nothing moves off screen, and touch
+   screens skip the two effects that repaint constantly for very little */
+.room.is-away *,
+.room.is-away *::before {
+  animation-play-state: paused !important;
+}
+@media (pointer: coarse) {
+  .room__dust {
+    display: none;
+  }
+  .room__cv.is-front .cv::before {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* ================================================================ shop filters: on laptops and tablets the second line folds instead of
+   running off the side, where the sort and the view buttons could not be reached */
+@media (min-width: 761px) and (max-width: 1720px) {
+  .filters__line--2 {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+}
+@media (min-width: 1181px) and (max-width: 1720px) {
+  .filters__line--2 .chip {
+    padding: 0 10px;
+  }
+}

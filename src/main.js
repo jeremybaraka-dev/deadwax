@@ -1,7 +1,7 @@
 // Deadwax: records, mostly.
 import '@fontsource/anton/400.css';
-import '@fontsource-variable/archivo/standard.css';
-import '@fontsource-variable/archivo/standard-italic.css';
+import '@fontsource-variable/archivo/wght.css';
+import '@fontsource-variable/archivo/wght-italic.css';
 import '@fontsource/instrument-serif/400.css';
 import '@fontsource/instrument-serif/400-italic.css';
 import '@fontsource/space-mono/400.css';
@@ -11,12 +11,13 @@ import './styles/parts.css';
 import './styles/pages.css';
 import './styles/pages2.css';
 import './styles/room.css';
+import './styles/screens.css';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { route, start, onRoute, go } from './router.js';
 import { h, $, $$, icon, cover, fit, lines, toast, reduce, clamp } from './ui/kit.js';
-import { ALBUMS, BY_ID, money, offerOf, offerLine, searchAlbums, genreName, GENRES, art } from './data/catalog.js';
+import { ALBUMS, BY_ID, money, offerOf, offerLine, searchAlbums, genreName, GENRES, loadPreviews } from './data/catalog.js';
 import { openNow, HOURS, hoursLine, ADDRESS, PHOTOS } from './data/content.js';
 import { state } from './state.js';
 import { audio } from './audio/engine.js';
@@ -27,19 +28,26 @@ gsap.registerPlugin(ScrollTrigger);
 document.documentElement.classList.add('is-ready');
 
 // ---------------------------------------------------------------- pages
+const PAGES = {
+  shop: () => import('./pages/shop.js'),
+  record: () => import('./pages/record.js'),
+  booth: () => import('./pages/booth.js'),
+  bag: () => import('./pages/bag.js'),
+  more: () => import('./pages/more.js'),
+};
 route('/', () => import('./pages/home.js'));
-route('/shop', () => import('./pages/shop.js'));
-route('/record/:id', () => import('./pages/record.js'));
-route('/booth', () => import('./pages/booth.js'));
-route('/booth/:id', () => import('./pages/booth.js'));
-route('/bag', () => import('./pages/bag.js').then((m) => ({ render: m.renderBag })));
-route('/saved', () => import('./pages/bag.js').then((m) => ({ render: m.renderSaved })));
-route('/journal', () => import('./pages/more.js').then((m) => ({ render: m.renderJournal })));
-route('/journal/:slug', () => import('./pages/more.js').then((m) => ({ render: m.renderArticle })));
-route('/sessions', () => import('./pages/more.js').then((m) => ({ render: m.renderSessions })));
-route('/sell', () => import('./pages/more.js').then((m) => ({ render: m.renderSell })));
-route('/visit', () => import('./pages/more.js').then((m) => ({ render: m.renderVisit })));
-route('/404', () => import('./pages/more.js').then((m) => ({ render: m.renderLost })));
+route('/shop', PAGES.shop);
+route('/record/:id', PAGES.record);
+route('/booth', PAGES.booth);
+route('/booth/:id', PAGES.booth);
+route('/bag', () => PAGES.bag().then((m) => ({ render: m.renderBag })));
+route('/saved', () => PAGES.bag().then((m) => ({ render: m.renderSaved })));
+route('/journal', () => PAGES.more().then((m) => ({ render: m.renderJournal })));
+route('/journal/:slug', () => PAGES.more().then((m) => ({ render: m.renderArticle })));
+route('/sessions', () => PAGES.more().then((m) => ({ render: m.renderSessions })));
+route('/sell', () => PAGES.more().then((m) => ({ render: m.renderSell })));
+route('/visit', () => PAGES.more().then((m) => ({ render: m.renderVisit })));
+route('/404', () => PAGES.more().then((m) => ({ render: m.renderLost })));
 
 // ---------------------------------------------------------------- smooth scrolling, tied to the scroll animations
 let lenis = null;
@@ -68,6 +76,12 @@ onRoute('after', (path) => {
   renderFoot();
   watchTones();
   requestAnimationFrame(() => ScrollTrigger.refresh());
+});
+
+// the home page finishes building itself a moment after it appears: measure it again then
+addEventListener('page-grown', () => {
+  watchTones();
+  ScrollTrigger.refresh();
 });
 
 // ---------------------------------------------------------------- header: tucks away going down, takes the tone of what is under it
@@ -376,7 +390,7 @@ function renderFoot() {
   const P = PHOTOS.shelves;
   const w1 = h('span', { class: 'fit' }, 'DEADWAX');
   const w2 = h('span', { class: 'fit' }, '1987');
-  const row2 = h('div', { class: 'ft__row' }, h('div', { class: 'ft__word ft__word2' }, w2), h('figure', { class: 'ft__img' }, h('img', { src: P.src, alt: P.alt, style: { objectPosition: P.pos }, loading: 'lazy', decoding: 'async' })));
+  const row2 = h('div', { class: 'ft__row' }, h('div', { class: 'ft__word ft__word2' }, w2), h('figure', { class: 'ft__img' }, h('img', { srcset: P.srcset, sizes: P.sizes, src: P.src, alt: P.alt, style: { objectPosition: P.pos }, loading: 'lazy', decoding: 'async' })));
   foot.replaceChildren(
     h(
       'div',
@@ -417,11 +431,16 @@ let footRO = null;
 
 // ---------------------------------------------------------------- go
 start();
-// once the page is idle, warm the browser cache with the covers people see first
-(window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() =>
-  ALBUMS.slice(0, 40).forEach((a) => {
-    const im = new Image();
-    im.crossOrigin = 'anonymous';
-    im.src = art(a, 300);
-  })
-);
+// (home.js reads this to know the wall was already up)
+if (location.pathname !== '/') window.__roomSeen = true;
+// once everything on screen has arrived, quietly fetch the code of the other pages (small files, no pictures),
+// so moving around the shop is instant. Skipped for people saving data.
+const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1200));
+const warm = () =>
+  idle(() => {
+    if (navigator.connection?.saveData) return;
+    ['shop', 'record', 'booth', 'more', 'bag'].forEach((k) => PAGES[k]().catch(() => {}));
+    loadPreviews().catch(() => {});
+  });
+if (document.readyState === 'complete') warm();
+else addEventListener('load', warm, { once: true });

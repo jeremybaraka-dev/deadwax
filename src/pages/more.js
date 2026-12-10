@@ -71,7 +71,7 @@ export function renderSessions() {
   const tg = tag('every fri', { rotate: -7 });
   const t = word('Sessions');
   const head = h('header', { class: 'phead sesshead' }, t.el);
-  const art = h('div', { class: 'sesshead__art' }, sp.el, h('figure', { class: 'sess__painting' }, h('img', { src: P.src, alt: P.alt, style: { objectPosition: P.pos }, decoding: 'async' })), tg);
+  const art = h('div', { class: 'sesshead__art' }, sp.el, h('figure', { class: 'sess__painting' }, h('img', { srcset: P.srcset, sizes: P.sizes, src: P.src, alt: P.alt, style: { objectPosition: P.pos }, decoding: 'async' })), tg);
   const rows = list.map((s) => {
     const r = BY_ID[s.record];
     const left = s.cap - s.taken;
@@ -124,7 +124,9 @@ export function renderSessions() {
 // ================================================================ sell to us
 export function renderSell() {
   const f = { count: 40, cond: 'vg', fmt: 'lp', genre: 'jazz' };
-  const out = h('div', { class: 'est__out' });
+  const said = h('div', { class: 'est__say', 'aria-live': 'polite' });
+  const SP = PHOTOS.sell;
+  const out = h('div', { class: 'est__out' }, h('img', { class: 'est__pic', srcset: SP.srcset, sizes: SP.sizes, src: SP.src, alt: SP.alt, style: { objectPosition: SP.pos }, loading: 'lazy', decoding: 'async' }), said);
   const COND = [['nm', 'Near mint', 1.35], ['vg', 'Played but loved', 1], ['g', 'Well worn', 0.45]];
   const FMTS = [['lp', 'LPs', 1], ['mix', 'LPs & 7"', 0.8], ['cd', 'CDs & tapes', 0.22]];
   const calc = () => {
@@ -132,7 +134,7 @@ export function renderSell() {
     const hot = ['jazz', 'soul', 'afro', 'citypop', 'latin', 'hiphop'].includes(f.genre) ? 1.35 : f.genre === 'classical' ? 0.55 : 1;
     const per = 3.2 * c * m * hot;
     const lo = Math.round((f.count * per * 0.75) / 5) * 5, hi = Math.round((f.count * per * 1.3) / 5) * 5;
-    out.replaceChildren(h('p', { class: 'cap' }, 'A rough offer, in cash'), h('p', { class: 'est__big' }, `${money(lo)}–${money(hi)}`), h('p', {}, `Or ${money(Math.round(lo * 1.2))}–${money(Math.round(hi * 1.2))} in shop credit. The real offer depends on the records, and we grade them with you at the counter.`));
+    said.replaceChildren(h('p', { class: 'cap' }, 'A rough offer, in cash'), h('p', { class: 'est__big' }, `${money(lo)}–${money(hi)}`), h('p', {}, `Or ${money(Math.round(lo * 1.2))}–${money(Math.round(hi * 1.2))} in shop credit. The real offer depends on the records, and we grade them with you at the counter.`));
   };
   const seg = (key, opts) =>
     h(
@@ -200,7 +202,7 @@ export function renderVisit() {
       { class: 'vgrid' },
       h('div', { class: 'vcard vcard--map' }, map(), h('p', {}, 'Tram 6 to Lantern Row, or park on Cole Street. The red awning between the bakery and the bike shop.')),
       h('div', { class: 'vcard' }, h('h2', {}, 'Hours'), h('table', { class: 'hours' }, h('tbody', {}, HOURS.map(([d, tt], i) => h('tr', { class: i === today ? 'is-today' : '' }, h('th', {}, d), h('td', {}, tt ? hoursLine(tt) : 'Closed, we are out digging'))))), h('p', { class: 'mute' }, `Phone ${ADDRESS.phone}`)),
-      h('figure', { class: 'vcard vcard--art' }, h('img', { src: P.src, alt: P.alt, style: { objectPosition: P.pos }, loading: 'lazy', decoding: 'async' }), h('figcaption', {}, 'LPs at hip height, CDs up top. Start anywhere.'))
+      h('figure', { class: 'vcard vcard--art' }, h('img', { srcset: P.srcset, sizes: P.sizes, src: P.src, alt: P.alt, style: { objectPosition: P.pos }, loading: 'lazy', decoding: 'async' }), h('figcaption', {}, 'LPs at hip height, CDs up top. Start anywhere.'))
     ),
     h(
       'section',

@@ -78,17 +78,18 @@ export function icon(name, cls = '') {
 
 // ------------------------------------------------------------------ the cover, as the shop shows it
 // Every cover loads with CORS so the same cached image can be painted onto a record label.
-export function cover(album, { size = 600, cls = '', vt = false, eager = false, sizes = null, wrap = false, alt = null } = {}) {
+export function cover(album, { size = 600, cls = '', vt = false, eager = false, sizes = null, widths = [300, 600, 1000], wrap = false, alt = null, prio = null } = {}) {
   const el = h('div', { class: `cv ${wrap ? 'cv--wrap' : ''} ${cls}`, style: { '--pc': album.palette.avg } });
   const img = new Image();
   img.crossOrigin = 'anonymous';
   img.decoding = 'async';
+  if (prio) img.fetchPriority = prio;
   if (!eager) img.loading = 'lazy';
   img.alt = alt ?? `${album.title} by ${album.artist}`;
   img.draggable = false;
   if (sizes) {
     img.sizes = sizes;
-    img.srcset = [300, 600, 1000].map((s) => `${art(album, s)} ${s}w`).join(', ');
+    img.srcset = widths.map((s) => `${art(album, s)} ${s}w`).join(', ');
   }
   img.src = art(album, size);
   const done = () => el.classList.add('is-in');
@@ -111,14 +112,23 @@ export function fit(el, { max = 2000, min = 10, box = null } = {}) {
     if (!parent || !el.isConnected) return;
     const w = parent.clientWidth - (parseFloat(getComputedStyle(parent).paddingLeft) || 0) - (parseFloat(getComputedStyle(parent).paddingRight) || 0);
     el.style.fontSize = '100px';
-    const natural = el.scrollWidth || el.getBoundingClientRect().width;
+    const natural = el.offsetWidth;
     if (!natural) return;
     el.style.fontSize = `${clamp((100 * w) / natural, min, max)}px`;
   };
   el.refit = run;
   fitters.add(el);
   run();
-  document.fonts?.ready.then(run);
+  // the type may still be on its way: wait for it, or the word is sized for the stand-in font
+  document.fonts?.load("100px Anton", el.textContent).then(run, run);
+  let was = 0;
+  const ro = new ResizeObserver(([e]) => {
+    const w = Math.round(e.contentRect.width);
+    if (w === was) return;
+    was = w;
+    run();
+  });
+  ro.observe(box || el.parentElement || el);
   return el;
 }
 let fitRaf = 0;

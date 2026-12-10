@@ -8,8 +8,21 @@ import { addToBag } from './cart.js';
 import { h, icon, cover, clamp, reduce, visible, phone } from './kit.js';
 import { money, FORMATS, genreName, art } from '../data/catalog.js';
 import { go as navigate } from '../router.js';
+import { roomPic, HERO } from '../data/pics.js';
 
-const pic = (name, cls, alt = '') => h('img', { class: cls, src: `/room/${name}.webp`, alt, draggable: 'false', decoding: 'async' });
+// each piece fades in once it has fully arrived, so nothing is ever seen half-drawn. Pieces a layout
+// hides are lazy, and the browser never fetches them.
+const pic = (name, cls, alt = '') => {
+  const p = roomPic(name);
+  const main = HERO.includes(name);
+  const img = h('img', { class: cls, fetchpriority: main ? 'high' : 'low', loading: main && !p.media ? null : 'lazy', decoding: 'async', draggable: 'false', alt, sizes: p.sizes, srcset: p.srcset, src: p.src });
+  const done = () => img.classList.add('is-in');
+  if (img.complete && img.naturalWidth) done();
+  else (img.onload = done), (img.onerror = done);
+  return img;
+};
+// upright tablets get their own arrangement of the room (see screens.css)
+export const upright = () => matchMedia('(min-width: 761px) and (max-aspect-ratio: 21/20)').matches;
 
 export function room(albums, start) {
   let ai = Math.max(0, albums.findIndex((a) => a.id === start));
@@ -22,7 +35,7 @@ export function room(albums, start) {
   function slot(i) {
     if (slots.has(i)) return slots.get(i);
     const a = albums[i];
-    const el = h('button', { type: 'button', class: 'room__cv', role: 'option', 'aria-label': `${a.title} by ${a.artist}` }, cover(a, { size: 600, eager: true, sizes: '(max-width: 760px) 46vw, 16vw' }));
+    const el = h('button', { type: 'button', class: 'room__cv', role: 'option', 'aria-label': `${a.title} by ${a.artist}` }, cover(a, { size: 600, eager: true, widths: [300, 600], sizes: '(max-width: 760px) 50vw, (max-aspect-ratio: 21/20) 34vw, 14.5vw', prio: i === ai ? 'high' : null }));
     el.addEventListener('click', () => {
       if (moved) return;
       if (i === ai) navigate(`/record/${albums[i].id}`);
@@ -32,12 +45,15 @@ export function room(albums, start) {
     flow.append(el);
     return el;
   }
+  let settled = false;
   function layout(instant = false) {
-    const P = phone();
-    for (let i = Math.max(0, ai - 7); i <= Math.min(albums.length - 1, ai + 7); i++) slot(i);
+    const P = phone(), U = upright();
+    // only the covers on show, and one waiting on either side; more once the page has settled
+    const n = (P || U ? 2 : 3) + (settled ? 3 : 0);
+    for (let i = Math.max(0, ai - n); i <= Math.min(albums.length - 1, ai + n); i++) slot(i);
     slots.forEach((el, i) => {
       const d = i - ai, ad = Math.abs(d);
-      const show = ad <= (P ? 2 : 3);
+      const show = ad <= (P || U ? 2 : 3);
       // desktop: the front record full size, the others hung at 84%, nearly flat to the wall.
       // phone: flipping through a crate, the neighbours turned away on either side
       const x = d === 0 ? 0 : P ? Math.sign(d) * (0.7 + (ad - 1) * 0.3) * 100 : Math.sign(d) * (0.98 + (ad - 1) * 0.9) * 100;
@@ -61,13 +77,16 @@ export function room(albums, start) {
   const bagBtn = h('button', { type: 'button', class: 'btn btn--sm btn--line' }, icon('bag'), h('span', {}, 'Add to bag'));
   const prev = h('button', { type: 'button', class: 'room__arrow', 'aria-label': 'Previous record' }, icon('arrowl'));
   const next = h('button', { type: 'button', class: 'room__arrow', 'aria-label': 'Next record' }, icon('arrow'));
+  let ready = false;
   const now = h('div', { class: 'room__now', 'aria-live': 'polite' }, ttl, meta, h('div', { class: 'room__btns' }, prev, playBtn, bagBtn, next));
   function paint() {
     const a = cur();
     ttl.textContent = a.title;
     ttl.classList.toggle('is-long', a.title.length > 20);
+    ttl.classList.toggle('is-xlong', a.title.length > 30);
     meta.textContent = `${a.artist} · ${a.year} · ${genreName(a.genre)} · ${FORMATS[a.offers[0].fmt].name} from ${money(a.from)}`;
     if (!(audio.playing || audio.loading) || audio.album?.id === a.id) setDeck(a);
+    if (ready) say();
   }
   function go(i) {
     ai = clamp(i, 0, albums.length - 1);
@@ -165,10 +184,12 @@ export function room(albums, start) {
   let px = 0, py = 0, tx = 0, ty = 0;
   el.addEventListener('pointermove', (e) => {
     const r = el.getBoundingClientRect();
+    if (e.pointerType !== 'mouse') return;
+    wake();
     tx = ((e.clientX - r.left) / r.width - 0.5) * 2;
     ty = ((e.clientY - r.top) / r.height - 0.5) * 2;
   });
-  el.addEventListener('pointerleave', () => ((tx = 0), (ty = 0)));
+  el.addEventListener('pointerleave', () => ((tx = 0), (ty = 0), wake()));
 
   // ---------------------------------------------------------------- drag or swipe the wall
   let drag = null, moved = false;
@@ -224,44 +245,64 @@ export function room(albums, start) {
     const playing = audio.playing && audio.album?.id === deckAlbum?.id;
     w += ((playing ? 3.49 : 0) - w) * (1 - Math.exp(-dt / 0.7));
     spin += w * dt;
-    labelImg.style.transform = `rotate(${spin}rad)`;
-    px += (tx - px) * 0.06;
-    py += (ty - py) * 0.06;
-    el.style.setProperty('--px', px.toFixed(3));
-    el.style.setProperty('--py', py.toFixed(3));
+    if (w > 0.001) labelImg.style.transform = `rotate(${spin}rad)`;
+    const still = Math.abs(tx - px) < 0.002 && Math.abs(ty - py) < 0.002;
+    if (!still) {
+      px += (tx - px) * 0.06;
+      py += (ty - py) * 0.06;
+      el.style.setProperty('--px', px.toFixed(3));
+      el.style.setProperty('--py', py.toFixed(3));
+    }
+    // nothing turning and nothing moving: sleep until the pointer or the music wakes it
+    if (still && !playing && w < 0.001) return;
+    raf = requestAnimationFrame(loop);
+  };
+  function wake() {
+    if (raf || !on) return;
+    last = performance.now();
+    raf = requestAnimationFrame(loop);
+  }
+  // what the buttons say, changed only when there is something new to say
+  function say() {
+    const playing = audio.playing && audio.album?.id === deckAlbum?.id;
     el.classList.toggle('is-playing', playing || (audio.loading && audio.album?.id === deckAlbum?.id));
     phonesTip.textContent = playing ? 'Listening · take them off' : audio.loading ? 'Cueing…' : 'Put them on';
     const mine = audio.album?.id === cur().id;
     playBtn.lastChild.textContent = mine && audio.playing ? 'Lift the needle' : mine && audio.loading ? 'Cueing…' : 'Drop the needle';
     playBtn.firstChild.replaceWith(icon(mine && (audio.playing || audio.loading) ? 'pause' : 'play'));
-    raf = requestAnimationFrame(loop);
-  };
-  kill.push(visible(el, (v) => ((on = v), v && !raf && ((last = performance.now()), (raf = requestAnimationFrame(loop))))));
+  }
+  kill.push(audio.subscribe(() => (say(), wake())));
+  // off screen, the lamps, dust and leaves stop moving too
+  kill.push(visible(el, (v) => ((on = v), el.classList.toggle('is-away', !v), v && wake())));
   kill.push(() => cancelAnimationFrame(raf));
   const ro = new ResizeObserver(() => layout(true));
   ro.observe(el);
   kill.push(() => ro.disconnect());
 
   // ---------------------------------------------------------------- the room comes in like stop-motion
-  function intro() {
+  // first: the sign and lamps are already on the wall (index.html hangs them before any script), so they stay put
+  function intro(first = false) {
     if (reduce()) return;
     const tl = gsap.timeline();
     // the lamps stutter on, one then the other
-    lamps.forEach((l, i) => {
+    if (!first) lamps.forEach((l, i) => {
       const cone = l.querySelector('.room__cone');
       tl.set(cone, { opacity: 0 }, 0).set(cone, { opacity: 1 }, 0.2 + i * 0.25).set(cone, { opacity: 0.25 }, 0.27 + i * 0.25).set(cone, { opacity: 1 }, 0.36 + i * 0.25);
     });
     // the sign is painted on from left to right
-    tl.fromTo(sign, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 1.1, ease: 'steps(11)' }, 0.5);
+    if (!first) tl.fromTo(sign, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 1.1, ease: 'steps(11)' }, 0.5);
     // records hung on the wall one by one, then the furniture set down
-    tl.from(covers().map((c) => c.firstChild), { y: -60, opacity: 0, duration: 0.45, ease: 'steps(5)', stagger: 0.08, clearProps: 'transform,opacity' }, 0.6);
-    tl.from([plant, crate, chair, rack, cabinet, shelves], { y: 40, opacity: 0, duration: 0.8, ease: 'expo.out', stagger: 0.07, clearProps: 'transform,opacity' }, 0.4);
-    tl.from(now, { y: 16, opacity: 0, duration: 0.8, ease: 'expo.out', clearProps: 'transform,opacity' }, 1.1);
+    tl.from(covers().map((c) => c.firstChild), { y: -60, opacity: 0, duration: 0.45, ease: 'steps(5)', stagger: 0.07, clearProps: 'transform,opacity' }, first ? 0.05 : 0.5);
+    tl.from([plant, chair, cabinet, rack, crate, shelves], { y: 30, duration: 0.7, ease: 'expo.out', stagger: 0.05, clearProps: 'transform' }, 0);
+    tl.from(now, { y: 16, opacity: 0, duration: 0.8, ease: 'expo.out', clearProps: 'transform,opacity' }, first ? 0.2 : 0.8);
     return tl;
   }
   const covers = () => [...slots.entries()].filter(([i]) => Math.abs(i - ai) <= 4).sort((x, y) => Math.abs(x[0] - ai) - Math.abs(y[0] - ai)).map(([, e]) => e);
 
   layout(true);
+  ready = true;
   paint();
+  const settle = setTimeout(() => ((settled = true), layout()), 4500);
+  kill.push(() => clearTimeout(settle));
   return { el, flow, now, intro, destroy: () => kill.forEach((f) => f()) };
 }

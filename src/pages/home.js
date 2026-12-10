@@ -15,6 +15,7 @@ import { jewel } from '../ui/jewel.js';
 import { addToBag } from '../ui/cart.js';
 import { CUSTOM, KINDS } from '../data/custom.js';
 import { room } from '../ui/room.js';
+import { customPic } from '../data/pics.js';
 
 const FEATURED = [
   ['kind-of-blue', '#2a49ff'],
@@ -30,13 +31,17 @@ export function render() {
 
   // ================================================================ 1. the listening room
   // The front room of the shop: covers on the wall, the shelf under them, the turntable in the corner.
-  const ORDER = [...ALBUMS].sort((a, b) => GENRES.findIndex((g) => g.key === a.genre) - GENRES.findIndex((g) => g.key === b.genre) || a.artist.localeCompare(b.artist));
+  const abc = new Intl.Collator();
+  const ORDER = [...ALBUMS].sort((a, b) => GENRES.findIndex((g) => g.key === a.genre) - GENRES.findIndex((g) => g.key === b.genre) || abc.compare(a.artist, b.artist));
   const R = room(ORDER, FEATURED[0]?.[0] || ORDER[0].id);
   const hero = R.el;
   el.append(hero);
   kill.push(R.destroy);
   const heroRaf = 0;
 
+  // The hero is drawn first and on its own. Everything below it is built straight after, a section at a
+  // time with a breath between, so a slow laptop or phone is never frozen while the shop is put together.
+  function* below() {
   // ================================================================ 2. the promise
   // A plain statement, then the words themselves running past, with records slotted between them.
   const RUN = ['whats-going-on', 'illmatic', 'variety', 'zombie', 'unknown-pleasures', 'getz-gilberto', 'blue', 'mezzanine'].map((id) => BY_ID[id]).filter(Boolean);
@@ -88,6 +93,7 @@ export function render() {
     });
   kill.push(audio.subscribe(syncRun));
 
+  yield;
   // ================================================================ 3. the glass case: one-of-one copies
   const newList = CUSTOM;
   const ledgeRow = h('div', { class: 'ledge__row' });
@@ -110,7 +116,7 @@ export function render() {
           return h(
             'div',
             { class: `ledge__rec case__piece case__rec--${c.kind}`, 'data-id': a.id, style: { '--r': `${(k - 3) * 0.5}deg`, '--y': `${((i * 5) % 3) * 10}px` } },
-            h('a', { class: 'case__shot', href: `/record/${a.id}`, 'data-link': true, 'aria-label': `${a.title} by ${a.artist}, Deadwax custom edition` }, h('img', { class: 'case__photo', src: `/custom/${c.id}.webp`, alt: `${a.title} custom edition: sleeve and disc`, loading: 'lazy', decoding: 'async' }), h('span', { class: 'case__spin', 'aria-hidden': 'true' })),
+            h('a', { class: 'case__shot', href: `/record/${a.id}`, 'data-link': true, 'aria-label': `${a.title} by ${a.artist}, Deadwax custom edition` }, h('img', { class: 'case__photo', ...customPic(c.id), fetchpriority: 'low', alt: `${a.title} custom edition: sleeve and disc`, loading: 'lazy', decoding: 'async' }), h('span', { class: 'case__spin', 'aria-hidden': 'true' })),
             h('span', { class: 'bin__sticker' }, money(c.price)),
             h('span', { class: 'case__kind' }, K.name.replace(/s$/, '')),
             play,
@@ -118,7 +124,7 @@ export function render() {
           );
         // until the photo arrives, the sleeve is a labelled placeholder
         const sleeveArt = c.ready
-          ? h('img', { class: 'case__img', src: `/custom/${c.id}.webp`, alt: `${a.title}, ${K.name.toLowerCase()} copy`, loading: 'lazy' })
+          ? h('img', { class: 'case__img', ...customPic(c.id), alt: `${a.title}, ${K.name.toLowerCase()} copy`, loading: 'lazy' })
           : h('span', { class: 'case__ph' }, h('i', {}, String(i + 1).padStart(2, '0')), h('b', {}, K.name.replace(/s$/, '')), h('small', {}, 'Photo coming'));
         return h(
           'div',
@@ -177,6 +183,7 @@ export function render() {
   el.append(newin);
   drawLedge('');
 
+  yield;
   // ================================================================ 4. the booth
   const boothHolder = h('div', { class: 'booth-holder' });
   el.append(
@@ -199,6 +206,7 @@ export function render() {
     kill.push(b.destroy);
   }, '600px');
 
+  yield;
   // ================================================================ 5. who we are
   const blobs = [
     blob({ seed: 2, points: 9, wobble: 0.08, stretch: [1.25, 0.9], speed: 0.4 }),
@@ -250,6 +258,7 @@ export function render() {
   kill.push(visible(about, (v) => ((blobOn = v && !reduce()), blobOn && !blobRaf && (blobRaf = requestAnimationFrame(blobLoop)))));
   kill.push(() => cancelAnimationFrame(blobRaf));
 
+  yield;
   // ================================================================ 6. the back room
   const ses = sessions().slice(0, 3);
   const P = PHOTOS.backroom;
@@ -260,7 +269,7 @@ export function render() {
     'section',
     { class: 'sess', 'data-tone': 'light', 'aria-labelledby': 'sess-h' },
     h('div', { class: 'sess__head' }, h('h2', { class: 'sess__say', id: 'sess-h' }, 'We don’t just', h('br'), 'sell records.', h('br'), h('em', {}, 'We put bands'), h('br'), h('em', {}, 'in the back room.')), h('div', { class: 'sess__side' }, h('p', {}, 'Every Friday at 8 the back room turns into a stage. Thirty-five chairs, one microphone, no cover charge if you buy a record on the way in.'))),
-    h('div', { class: 'sess__art' }, sp.el, h('figure', { class: 'sess__painting' }, h('img', { src: P.src, alt: P.alt, style: { objectPosition: P.pos }, loading: 'lazy', decoding: 'async' })), tg),
+    h('div', { class: 'sess__art' }, sp.el, h('figure', { class: 'sess__painting' }, h('img', { srcset: P.srcset, sizes: P.sizes, src: P.src, alt: P.alt, style: { objectPosition: P.pos }, loading: 'lazy', decoding: 'async' })), tg),
     giant,
     h(
       'ol',
@@ -279,6 +288,7 @@ export function render() {
   kill.push(visible(sess, (v) => sp.boil(v)));
   kill.push(sp.stop);
 
+  yield;
   // ================================================================ 7. the plastic wall
   const others = [];
   for (const a of ALBUMS) for (const o of a.offers) if (o.fmt === 'CD' || o.fmt === 'MD' || o.fmt === 'MC') others.push([a, o]);
@@ -289,7 +299,7 @@ export function render() {
   const nOf = (f) => others.filter(([, o]) => o.fmt === f).length;
   const wall = h('div', { class: 'fmts__grid' });
   const drawWall = (f) => {
-    wall.replaceChildren(...others.filter(([, o]) => !f || o.fmt === f).slice(0, phone() ? 9 : 12).map(([a, o]) => jewel(a, o)));
+    wall.replaceChildren(...others.filter(([, o]) => !f || o.fmt === f).slice(0, phone() ? 8 : 12).map(([a, o]) => jewel(a, o)));
     if (!reduce()) gsap.from(wall.children, { y: 30, opacity: 0, duration: 0.6, stagger: 0.03, ease: 'expo.out' });
   };
   const fchips = h(
@@ -314,6 +324,7 @@ export function render() {
   el.append(fmts);
   onNear(fmts, () => drawWall(''));
 
+  yield;
   // ================================================================ 8. the counter: we buy records
   el.append(
     h(
@@ -324,6 +335,7 @@ export function render() {
     )
   );
 
+  yield;
   // ================================================================ 9. the journal
   el.append(
     h(
@@ -335,10 +347,8 @@ export function render() {
   );
 
   // ================================================================ motion
-  function mount() {
+    yield;
     if (reduce()) return;
-    // the room fills in like stop-motion: records hung on the wall one by one, spines dropped on the shelf
-    R.intro();
     // ---- the promise: the sentence arrives word by word, the words outside run past with the scroll
     const say = listen.querySelector('.listen__say');
     say.replaceChildren(...say.textContent.split(/(\s+)/).map((w) => (/^\s+$/.test(w) ? w : h('span', { class: 'w' }, w))));
@@ -346,12 +356,14 @@ export function render() {
     gsap.from(listen.querySelectorAll('.listen__aside > *, .listen__marks li'), { y: 24, opacity: 0, duration: 0.9, ease: 'expo.out', stagger: 0.06, scrollTrigger: { trigger: listen, start: 'top 70%' } });
     gsap.fromTo(runTrack, { xPercent: 0 }, { xPercent: -28, ease: 'none', scrollTrigger: { trigger: listen.querySelector('.lrun'), start: 'top bottom', end: 'bottom top', scrub: 0.6 } });
 
+    yield;
     // ---- Thursday's drop: the lavender counter opens out to full width, then the records are dealt onto it
     gsap.fromTo(newin, { clipPath: 'inset(0% 4% 0% 4% round 48px 48px 0 0)' }, { clipPath: 'inset(0% 0% 0% 0% round 40px 40px 0 0)', ease: 'none', scrollTrigger: { trigger: newin, start: 'top bottom', end: 'top 25%', scrub: true } });
     gsap.from(ledgeRow.children, { x: 140, rotate: 5, opacity: 0, duration: 1, ease: 'expo.out', stagger: 0.07, clearProps: 'transform,opacity', scrollTrigger: { trigger: ledgeRow, start: 'top 85%', onEnter: () => (ledgeSeen = true) } });
     gsap.from(newin.querySelector('.newin__card'), { y: 70, opacity: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: newin.querySelector('.newin__card'), start: 'top 88%' } });
     gsap.from(newin.querySelectorAll('.newin__grid .cv'), { scale: 0.85, opacity: 0, duration: 0.9, ease: 'expo.out', stagger: 0.08, scrollTrigger: { trigger: newin.querySelector('.newin__card'), start: 'top 75%' } });
 
+    yield;
     // ---- the booth heading, the formats wall, the counter
     gsap.from(el.querySelectorAll('.booth-wrap__head > *'), { y: 20, opacity: 0, duration: 0.8, ease: 'expo.out', stagger: 0.07, scrollTrigger: { trigger: '.booth-wrap', start: 'top 75%' } });
     gsap.from(el.querySelectorAll('.about__text > *'), { y: 30, opacity: 0, duration: 0.9, ease: 'expo.out', stagger: 0.08, scrollTrigger: { trigger: '.about__text', start: 'top 85%' } });
@@ -359,7 +371,7 @@ export function render() {
     gsap.from(el.querySelector('.sellb__row'), { '--rule': 0, duration: 1.2, ease: 'expo.inOut', scrollTrigger: { trigger: '.sellb__row', start: 'top 90%' } });
     gsap.from(el.querySelectorAll('.sellb__row > *'), { y: 30, opacity: 0, duration: 0.9, ease: 'expo.out', stagger: 0.08, delay: 0.2, scrollTrigger: { trigger: '.sellb__row', start: 'top 90%' } });
 
-    gsap.to(R.flow, { yPercent: -8, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
+    yield;
 
     // titles rise into place
     el.querySelectorAll('.newin__title, .about__title').forEach((t) =>
@@ -375,10 +387,33 @@ export function render() {
     gsap.from(el.querySelectorAll('.sess__list li'), { y: 30, opacity: 0, duration: 0.8, ease: 'expo.out', stagger: 0.07, scrollTrigger: { trigger: '.sess__list', start: 'top 88%' } });
   }
 
+  const steps = below();
+  let gone = false;
+  const grown = () => dispatchEvent(new Event('page-grown'));
+  // the first visit builds in steps; coming back to the page builds it in one go, so the scroll position holds
+  const first = !window.__roomSeen;
+  function mount() {
+    window.__roomSeen = true;
+    if (!first) while (!steps.next().done);
+    else {
+      const step = () => {
+        if (gone) return;
+        if (steps.next().done) grown();
+        else setTimeout(step, 0);
+      };
+      requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(step, 60)));
+    }
+    if (reduce()) return;
+    // the room fills in like stop-motion: records hung on the wall one by one
+    R.intro(first);
+    gsap.to(R.flow, { yPercent: -8, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
+  }
+
   return {
     el,
     mount,
     destroy() {
+      gone = true;
       cancelAnimationFrame(heroRaf);
       kill.forEach((f) => f?.());
     },

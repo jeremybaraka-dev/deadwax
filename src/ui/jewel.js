@@ -2,6 +2,7 @@
 // tray, a cassette in a coloured shell with its reels, a MiniDisc with its sliding shutter.
 import { h, cover } from './kit.js';
 import { art, money, FORMATS } from '../data/catalog.js';
+import { holderPic } from '../data/pics.js';
 
 function disc(album) {
   return h(
@@ -32,7 +33,7 @@ export function jewel(album, offer, { tag = 'a' } = {}) {
   let obj;
   const holder = kind === 'CD' && HOLDERS[album.id];
   if (holder)
-    obj = h('span', { class: `cdh cdh--${holder}` }, h('span', { class: 'cdh__disc' }, disc(album)), h('img', { class: 'cdh__frame', src: `/holders/${holder}.webp`, alt: '', loading: 'lazy', decoding: 'async', draggable: 'false' }));
+    obj = h('span', { class: `cdh cdh--${holder}` }, h('span', { class: 'cdh__disc' }, disc(album)), h('img', { class: 'cdh__frame', ...holderPic(holder), alt: '', loading: 'lazy', decoding: 'async', draggable: 'false' }));
   else if (kind === 'CD')
     obj = h('span', { class: 'jc' }, h('span', { class: 'jc__tray' }, disc(album), h('span', { class: 'jc__teeth' })), h('span', { class: 'jc__hinge' }), h('span', { class: 'jc__glare' }));
   else if (kind === 'MD')

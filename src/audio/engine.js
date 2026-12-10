@@ -1,6 +1,7 @@
 // The shop's turntable. Plays the real 30-second previews through a little vinyl chain:
 // a warm EQ, wow and flutter on the platter, surface crackle under the needle, and a
 // platter you can grab (scratching runs a reversed copy of the audio when you pull back).
+import { previewURL } from '../data/catalog.js';
 const RPM = { 33: 1, 45: 45 / 33.333, 78: 78 / 33.333 };
 
 class Engine {
@@ -146,11 +147,12 @@ class Engine {
   }
 
   // --------------------------------------------------------- loading
+  // "url" here is a track's preview key; previewURL turns it into the address on Apple's server
   // fetch a preview's bytes early (on hover, or when a record is pulled), decode when it plays
   fetchRaw(url) {
     if (!this.raw) this.raw = new Map();
     if (!this.raw.has(url)) {
-      const p = fetch(url, { mode: 'cors' }).then((r) => {
+      const p = previewURL(url).then((u) => fetch(u, { mode: 'cors' })).then((r) => {
         if (!r.ok) throw new Error('preview ' + r.status);
         return r.arrayBuffer();
       });

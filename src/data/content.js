@@ -1,5 +1,6 @@
 // The shop's writing: staff and their notes, the journal, sessions, hours, the photos of the
 // shop, and the painting on the 404 page (public domain, The Metropolitan Museum of Art, Open Access).
+import { shopPic } from './pics.js';
 
 export const HOURS = [
   ['Monday', null],
@@ -58,10 +59,11 @@ export const NOTES = {
 
 // photos of the shop (public/shop). pos is the part to keep when the frame crops the picture
 export const PHOTOS = {
-  backroom: { src: '/shop/backroom.jpg', pos: '50% 60%', alt: 'The back room: red banquettes under a lit wall of records and sleeves' },
-  counter: { src: '/shop/counter.jpg', pos: '50% 50%', alt: 'The counter, with a backlit wall of records and racks of LPs in front' },
-  racks: { src: '/shop/racks.jpg', pos: '62% 50%', alt: 'Racks of LPs under shelves packed with CDs' },
-  shelves: { src: '/shop/shelves.jpg', pos: '50% 62%', alt: 'Wooden shelves of records, with full crates in front' },
+  backroom: { ...shopPic('backroom', '(max-width: 760px) 60vw, 400px'), pos: '50% 60%', alt: 'The back room: red banquettes under a lit wall of records and sleeves' },
+  counter: { ...shopPic('counter', '(max-width: 760px) 60vw, 300px'), pos: '50% 50%', alt: 'The counter, with a backlit wall of records and racks of LPs in front' },
+  racks: { ...shopPic('racks', '30vw'), pos: '62% 50%', alt: 'Racks of LPs under shelves packed with CDs' },
+  shelves: { ...shopPic('shelves', '50vw'), pos: '50% 62%', alt: 'Wooden shelves of records, with full crates in front' },
+  sell: { ...shopPic('sell', '(max-width: 760px) 92vw, 45vw'), pos: '50% 69%', alt: 'A turntable playing Blonde, with a rack of records beside it' },
 };
 
 export const PAINTINGS = {

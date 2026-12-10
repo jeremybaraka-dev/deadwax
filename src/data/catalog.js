@@ -3,7 +3,15 @@
 import RAW from './albums.json';
 import { NOTES } from './content.js';
 
-export const PREVIEW = 'https://audio-ssl.itunes.apple.com/itunes-assets/';
+const PREVIEW = 'https://audio-ssl.itunes.apple.com/itunes-assets/';
+// the preview links are a big file nobody needs until they play something, so they load on their own.
+// A track carries a key ("album-id/3"); this turns it into the real address.
+let links = null;
+export const loadPreviews = () => (links ||= import('./previews.json').then((m) => m.default).catch((e) => ((links = null), Promise.reject(e))));
+export async function previewURL(key) {
+  const [id, i] = key.split('/');
+  return PREVIEW + (await loadPreviews())[id][+i];
+}
 
 // small deterministic randomness, so the shop looks the same every visit
 export function hash(s) {
@@ -90,7 +98,7 @@ function sides(tracks, discs) {
 
 function build(a, idx) {
   const r = rng(a.id);
-  const tracks = a.tr.map(([disc, title, ms, preview], i) => ({ disc, title, ms, preview: preview ? PREVIEW + preview : null, n: i + 1 }));
+  const tracks = a.tr.map(([disc, title, ms, preview], i) => ({ disc, title, ms, preview: preview ? `${a.id}/${i}` : null, n: i + 1 }));
   const total = tracks.reduce((s, t) => s + t.ms, 0);
   const mins = Math.round(total / 60000);
   const discs = mins > 96 ? 3 : mins > 50 ? 2 : 1;
